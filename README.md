@@ -13,7 +13,7 @@ EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배
 | iOS | 15.0 이상 (기기 arm64, 시뮬레이터 arm64 / x86_64) |
 | macOS | 12.0 이상, Apple Silicon / Intel |
 | Windows | 10 이상, x64 |
-| Linux | 준비 중 (다음 버전) |
+| Linux | x86-64, glibc 2.34 이상, BlueZ |
 
 지원 기기: 이름이 `EmoConnect`로 시작하는 기기 (펌웨어 v1.0 계열).
 
@@ -213,8 +213,9 @@ iOS Deployment Target을 15.0 이상으로 맞춥니다.
 `macos/Podfile`의 `platform :osx, '12.0'`과 Xcode 프로젝트의 macOS Deployment Target을 12.0 이상으로 맞춥니다.
 블루투스 권한은 앱이 처음 검색할 때 macOS가 직접 묻습니다.
 
-### Linux (다음 버전)
+### Linux
 
+Linux용 예제와 x86-64 네이티브 라이브러리는 v0.2.0 패키지에 포함되어 있습니다.
 BlueZ가 실행 중이어야 합니다(`systemctl status bluetooth`). 사용자 계정이 블루투스를
 쓸 수 있어야 합니다(배포판에 따라 `bluetooth` 그룹).
 

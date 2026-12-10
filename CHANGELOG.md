@@ -1,6 +1,7 @@
 ## 0.2.0
 
 - iOS (15.0 and later) and macOS (12.0 and later, Apple Silicon and Intel).
+- Linux x86-64 is included in this release. Requires glibc 2.34 or later and BlueZ.
 - iOS and macOS: when Bluetooth is switched off during a connection the SDK
   now notices the lost link and starts reconnecting, and searches again once
   Bluetooth is back (the system reports only the adapter state there).

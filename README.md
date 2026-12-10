@@ -1,5 +1,10 @@
 # EmoConnect SDK (Flutter) 0.2.0
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/images/emoconnect-sdk-dark.webp">
+  <img src="doc/images/emoconnect-sdk.png" alt="EmoConnect SDK 로고" width="220">
+</picture>
+
 EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배터리 상태를 받는 Flutter 패키지입니다.
 라이선스가 있으면 정제된 PPG 파형과 심박, 착용·움직임 상태도 함께 받습니다.
 

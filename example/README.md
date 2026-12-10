@@ -1,3 +1,20 @@
+# EmoConnect SDK example
+
+**English** · [한국어](#emoconnect-sdk-예제)
+
+This app scans for an EmoConnect device, connects to it, plots measurements and saves them to CSV.
+
+```bash
+flutter pub get
+flutter run
+```
+
+- Enter a license token before connecting to receive processed PPG and heart rate. Leave it blank for Basic mode, which provides measurements from the device.
+- The app saves CSV files named `emoconnect_<date_time>.csv` in its documents folder. On Android it uses app-specific external storage.
+- See [`lib/main.dart`](lib/main.dart) for the complete example.
+
+---
+
 # EmoConnect SDK 예제
 
 EmoConnect 기기를 검색해 연결하고, 측정값을 그래프로 그리고 CSV로 저장하는 앱입니다.

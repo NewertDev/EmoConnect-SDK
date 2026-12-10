@@ -2,8 +2,224 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="doc/images/emoconnect-sdk-dark.webp">
-  <img src="doc/images/emoconnect-sdk.png" alt="EmoConnect SDK 로고" width="220">
+  <img src="doc/images/emoconnect-sdk.png" alt="EmoConnect SDK logo" width="220">
 </picture>
+
+**English** · [한국어](#한국어)
+
+A Flutter package for connecting to EmoConnect devices and receiving PPG, motion (acceleration, rotation and magnetic field), and battery data. With a license, it also provides the processed PPG waveform, heart rate, and wearing and motion status.
+
+- The SDK handles discovery, connection, communication and signal processing. Your app calls its methods and listens to its streams.
+- Your app is responsible for storing the data.
+- If a connection drops during measurement, the SDK looks for the device, reconnects and resumes measurement.
+
+| Platform | Requirements |
+|---|---|
+| Android | 7.0 or later (API 24), arm64-v8a / armeabi-v7a / x86_64 |
+| iOS | 15.0 or later. Devices: arm64. Simulators: arm64 / x86_64 |
+| macOS | 12.0 or later, Apple Silicon / Intel |
+| Windows | 10 or later, x64 |
+| Linux | x86-64, glibc 2.34 or later, BlueZ |
+
+Supported devices have a name beginning with `EmoConnect` and run firmware in the v1.0 series.
+
+Developer manuals (PDF) are available in [English](doc/EmoConnect_SDK_Manual_en.pdf) and [Korean](doc/EmoConnect_SDK_Manual_ko.pdf).
+
+## Installation
+
+Add the dependency to `pubspec.yaml` and run `flutter pub get`. Pin a version with `ref`. See the repository tags for versions and [CHANGELOG.md](CHANGELOG.md) for changes.
+
+```yaml
+dependencies:
+  emoconnect_sdk:
+    git:
+      url: https://github.com/NewertDev/EmoConnect-SDK.git
+      ref: v0.2.0
+```
+
+If you received a ZIP archive, place the `emoconnect_sdk` folder next to your project and reference it by path.
+
+```yaml
+dependencies:
+  emoconnect_sdk:
+    path: ../emoconnect_sdk
+```
+
+## Quick start
+
+```dart
+import 'package:emoconnect_sdk/emoconnect_sdk.dart';
+
+final sdk = EmoConnect.instance;
+
+// 1. Scan for devices. Each update contains the devices found so far.
+final devices = await sdk.scan(timeout: const Duration(seconds: 5))
+    .firstWhere((list) => list.isNotEmpty);
+
+// 2. Connect. Supply a license if you have one.
+final device = await sdk.connect(devices.first, license: myLicense);
+print('${device.info.firmwareVersion}, ${device.info.tier}');
+
+// 3. Receive data. Your app saves it as needed.
+device.samples.listen((samples) {
+  for (final s in samples) {
+    // s.index starts at 0 and advances 50 times per second (time = index / 50).
+    // s.ppg: PPG reading from the device.
+    // s.clean: normalized processed PPG (-1 to 1), or null without Pro.
+    // s.acceleration, s.rotation, s.magnetic: x, y and z for each sensor.
+  }
+});
+device.heartRate.listen((hr) { /* Pro: bpm, wearing and moving, once per second */ });
+device.battery.listen((percent) { /* Battery percentage */ });
+
+// 4. Start measuring.
+await device.start(brightness: PpgBrightness.medium);
+
+// 5. Stop measuring and disconnect.
+final result = await device.stop();
+await device.disconnect();
+```
+
+The [example app](example/) demonstrates scanning, connecting, measuring, plotting and saving CSV files.
+
+## Data streams
+
+| Stream | Data | When it arrives | Tier |
+|---|---|---|---|
+| `samples` | `List<PpgSample>` containing PPG, acceleration, rotation and magnetic field | 50 samples in each one-second batch | Basic |
+| `clean` in `samples` | Processed PPG waveform (-1 to 1) | In the same batch | Pro |
+| `heartRate` | `HeartRate` with bpm, wearing, motion and ready status | Every second | Pro |
+| `battery` | Battery level (%) | On change | Basic |
+| `notices` | Data gaps (`gap`), license changes and unsupported device data | As they occur | Basic |
+| `state` | `connected` / `reconnecting` / `disconnected` | On change | Basic |
+
+- `ppg` is the device's green-light PPG reading in arbitrary units (0–65535). The device applies initial processing. It reports 0 when the sensor is off the skin.
+- `clean` is for display. It is detrended and normalized against the latest two seconds to a range of -1 to 1. Use `ppg` when analyzing amplitude or waveform shape. The processed value is 0 during the first two seconds and `NaN` if the signal stays constant, such as when the device is off the wrist.
+- `acceleration` uses m/s², `rotation` uses rad/s, and `magnetic` uses µT.
+- `heartRate.bpm` is 0 until the device can make an estimate. It typically takes about 10 seconds of wear without movement for `settled` to become true.
+
+The SDK interpolates device samples onto a 50 Hz timeline. The actual device sample rate can be lower, depending on its firmware. Because the SDK sends batches once a second, they arrive about one second after measurement. The `clean` data in a batch represents a segment one second older than its `ppg` data.
+
+If data stops arriving for more than a second, `index` skips the missing interval. The first sample after recovery has `afterGap` set to true, and `notices` reports the number of skipped samples.
+
+## Tiers and licensing
+
+| Tier | Data |
+|---|---|
+| Basic (no license) | `ppg`, acceleration, rotation, magnetic field and battery |
+| Pro | Basic data plus `clean`, `heartRate` and heart rate on the device display |
+
+The Biosignal DataHub license is a string in the form `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. The server checks it against the code in the device name, such as `A1B2` in `EmoConnect v1.0(A1B2)`.
+
+Pass it to `sdk.connect(device, license: value)` or call `await device.setLicense(value)` after connecting. Verification requires internet access. `connect()` waits for the result for up to about eight seconds and returns with an `unverified` status if the server does not respond.
+
+Check the status in `device.info.licenseStatus`.
+
+| Status | Meaning |
+|---|---|
+| `active` | Verified and using Pro |
+| `refused` | The server rejected this license and device combination |
+| `expired` | The license has expired |
+| `unverified` | The server could not be reached and no previous verification is stored for this device. Call `setLicense` again when online. |
+| `malformed` | The string does not match the license format |
+| `checking` | Verification is in progress |
+| `none` | No license was provided |
+
+After verification, the app host stores the result for that license and device. Pro works offline for up to 30 days or until the license expires, whichever comes first. During that period, `device.info.licenseOffline` is true. `device.info.licenseExpiry` gives the applicable Pro expiry date. On Android, the package adds the `INTERNET` permission.
+
+## Reconnecting
+
+With `connect(..., autoReconnect: true)` (the default), the SDK handles unexpected connection loss.
+
+1. The state changes to `reconnecting`. The connection object and streams stay open.
+2. The SDK finds the device and reconnects. If measurement was running, it resumes and the state changes to `connected`.
+3. The sample index skips the missing interval, and `notices` emits a `gap`.
+
+If the device restarted, the connection closes with `device.disconnectReason` set to `deviceRestarted`. Call `connect()` and start a new measurement. Calling `disconnect()` stops the measurement and closes the connection. Setting `autoReconnect: false` closes the connection with `connectionLost` as soon as the link drops. The `device.diagnostics` stream reports the steps taken during reconnection and can help when reporting an issue.
+
+## Platform setup
+
+### Android
+
+Add the permissions to `android/app/src/main/AndroidManifest.xml` and request the runtime permissions before scanning. The example app shows how to do this with `permission_handler`.
+
+```xml
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+```
+
+To continue measuring and reconnecting with the screen off, your app must run a foreground service of type `connectedDevice`.
+
+### iOS
+
+Add a Bluetooth usage description to `ios/Runner/Info.plist`.
+
+```xml
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>Bluetooth is used to connect to EmoConnect devices.</string>
+```
+
+Set `platform :ios, '15.0'` in `ios/Podfile` and set the Xcode iOS Deployment Target to 15.0 or later.
+
+- iOS shows its own Bluetooth permission prompt when the app first scans. Request `bluetoothScan` and `bluetoothConnect` through `permission_handler` on Android only.
+- Some devices trigger a pairing prompt. Measurement can run while the prompt is open.
+- iOS may suspend a background app. Configure background measurement in your app, for example by adding `bluetooth-central` to `UIBackgroundModes` in `Info.plist`.
+
+### macOS
+
+Add Bluetooth and network client entitlements to `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements`. The network client entitlement is needed for license checks.
+
+```xml
+<key>com.apple.security.device.bluetooth</key>
+<true/>
+<key>com.apple.security.network.client</key>
+<true/>
+```
+
+Add `NSBluetoothAlwaysUsageDescription` to `macos/Runner/Info.plist`. Set `platform :osx, '12.0'` in `macos/Podfile` and set the Xcode macOS Deployment Target to 12.0 or later. macOS shows its Bluetooth permission prompt when the app first scans.
+
+### Linux
+
+The v0.2.0 package includes a Linux example and an x86-64 native library. Ensure BlueZ is running (`systemctl status bluetooth`) and the user account can access Bluetooth. Some distributions use a `bluetooth` group.
+
+### Windows
+
+Use a Bluetooth LE adapter. No additional SDK setup is required.
+
+## Integration notes
+
+- The SDK uses `universal_ble` and takes ownership of its scan and notification callbacks. If your app also uses other BLE devices, listen for their notifications through `EmoConnect.instance.onOtherDeviceValue`.
+- Use one BLE library per connection and one connection per device. To connect to several devices, call `connect()` for each.
+- `connect()` retries a failed connection up to four times when attempts fail quickly. It stops retrying after 20 seconds and throws if it cannot connect. The `timeout` argument applies to an individual attempt. Connecting usually takes two to six seconds. On Windows it can take more than ten seconds or fail, depending on the adapter. If it fails, call `connect()` again.
+- When connecting, the SDK stops any previous measurement still running on the device. Call `start()` to begin measuring.
+- The SDK syncs the device clock during measurement. With Pro, it also shows heart rate on the device display.
+- A device on unsupported firmware may connect but its data cannot be decoded. Watch for `unsupportedData` in `notices`.
+
+## Migrating from an older version
+
+If your app uses the 2024 example or the `newert_vitaltrack` package, use these equivalents.
+
+| Previous approach | EmoConnect SDK |
+|---|---|
+| Copy the example's `BleController` to scan and connect | `EmoConnect.instance.scan()` and `connect()` |
+| Send measurement commands as strings | `start(brightness: ...)` and `stop()` |
+| Drain the receive queue with a one-second timer and interpolate to 50 samples | Listen to `samples` for 50 samples per second |
+| Read a battery queue | Listen to `battery` |
+| Send clock and heart-rate values to the device display | Handled by the SDK |
+| `flutter_reactive_ble` | `universal_ble` is built in. See [Platform setup](#platform-setup) for permissions. |
+
+Acceleration, rotation and magnetic field keep the same values and units. The PPG input is the same device reading. The SDK now uses smooth interpolation to reach 50 Hz, so intermediate values can differ and the output has one sample of additional delay.
+
+## License
+
+EmoConnect SDK is proprietary software from Newert. See [LICENSE](LICENSE).
+
+---
+
+# 한국어
 
 EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배터리 상태를 받는 Flutter 패키지입니다.
 라이선스가 있으면 정제된 PPG 파형과 심박, 착용·움직임 상태도 함께 받습니다.

@@ -25,6 +25,8 @@ Supported devices have a name beginning with `EmoConnect` and run firmware in th
 
 Developer manuals (PDF) are available in [English](doc/EmoConnect_SDK_Manual_en.pdf) and [Korean](doc/EmoConnect_SDK_Manual_ko.pdf).
 
+The EmoConnect app user manual (PDF) is available in [English](doc/EmoConnect_PPG_Motion_Manual_en.pdf) and [Korean](doc/EmoConnect_PPG_Motion_Manual_ko.pdf).
+
 ## Installation
 
 Add the dependency to `pubspec.yaml` and run `flutter pub get`. Pin a version with `ref`. See the repository tags for versions and [CHANGELOG.md](CHANGELOG.md) for changes.
@@ -239,6 +241,8 @@ EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배
 지원 기기: 이름이 `EmoConnect`로 시작하는 기기 (펌웨어 v1.0 계열).
 
 매뉴얼(PDF): [한국어](doc/EmoConnect_SDK_Manual_ko.pdf) · [English](doc/EmoConnect_SDK_Manual_en.pdf)
+
+EmoConnect 앱 사용자 매뉴얼(PDF): [한국어](doc/EmoConnect_PPG_Motion_Manual_ko.pdf) · [English](doc/EmoConnect_PPG_Motion_Manual_en.pdf)
 
 ## 설치
 

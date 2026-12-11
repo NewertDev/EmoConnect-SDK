@@ -16,12 +16,12 @@ A Flutter package for connecting to EmoConnect devices and receiving PPG, motion
 | Platform | Requirements |
 |---|---|
 | Android | 7.0 or later (API 24), arm64-v8a / armeabi-v7a / x86_64 |
-| iOS | 15.0 or later. Devices: arm64. Simulators: arm64 / x86_64 |
+| iOS | 16.0 or later. Devices: arm64. Simulators: arm64 / x86_64 |
 | macOS | 12.0 or later, Apple Silicon / Intel |
 | Windows | 10 or later, x64 |
 | Linux | x86-64, glibc 2.34 or later, BlueZ |
 
-Supported devices have a name beginning with `EmoConnect` and run firmware in the v1.0 series.
+Supported devices have a name beginning with `EmoConnect`.
 
 Developer manuals (PDF) are available in [English](doc/EmoConnect_SDK_Manual_en.pdf) and [Korean](doc/EmoConnect_SDK_Manual_ko.pdf).
 
@@ -111,7 +111,7 @@ If data stops arriving for more than a second, `index` skips the missing interva
 | Basic (no license) | `ppg`, acceleration, rotation, magnetic field and battery |
 | Pro | Basic data plus `clean`, `heartRate` and heart rate on the device display |
 
-The Biosignal DataHub license is a string in the form `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. The server checks it against the code in the device name, such as `A1B2` in `EmoConnect v1.0(A1B2)`.
+The Biosignal DataHub license is a string in the form `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. The server checks it against the code in the device name, such as `A1B2` in `EmoConnect(A1B2)`.
 
 Pass it to `sdk.connect(device, license: value)` or call `await device.setLicense(value)` after connecting. Verification requires internet access. `connect()` waits for the result for up to about eight seconds and returns with an `unverified` status if the server does not respond.
 
@@ -164,7 +164,7 @@ Add a Bluetooth usage description to `ios/Runner/Info.plist`.
 <string>Bluetooth is used to connect to EmoConnect devices.</string>
 ```
 
-Set `platform :ios, '15.0'` in `ios/Podfile` and set the Xcode iOS Deployment Target to 15.0 or later.
+Set `platform :ios, '16.0'` in `ios/Podfile` and set the Xcode iOS Deployment Target to 16.0 or later.
 
 - iOS shows its own Bluetooth permission prompt when the app first scans. Request `bluetoothScan` and `bluetoothConnect` through `permission_handler` on Android only.
 - Some devices trigger a pairing prompt. Measurement can run while the prompt is open.
@@ -233,12 +233,12 @@ EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배
 | 플랫폼 | 지원 |
 |---|---|
 | Android | 7.0 (API 24) 이상, arm64-v8a / armeabi-v7a / x86_64 |
-| iOS | 15.0 이상 (기기 arm64, 시뮬레이터 arm64 / x86_64) |
+| iOS | 16.0 이상 (기기 arm64, 시뮬레이터 arm64 / x86_64) |
 | macOS | 12.0 이상, Apple Silicon / Intel |
 | Windows | 10 이상, x64 |
 | Linux | x86-64, glibc 2.34 이상, BlueZ |
 
-지원 기기: 이름이 `EmoConnect`로 시작하는 기기 (펌웨어 v1.0 계열).
+지원 기기: 이름이 `EmoConnect`로 시작하는 기기.
 
 매뉴얼(PDF): [한국어](doc/EmoConnect_SDK_Manual_ko.pdf) · [English](doc/EmoConnect_SDK_Manual_en.pdf)
 
@@ -340,7 +340,7 @@ await device.disconnect();
 | Pro | 위에 더해 `clean`, `heartRate`. 기기 화면의 심박 표시 |
 
 - 라이선스는 Biosignal DataHub 계정에 발급된 값입니다(`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` 형식의 문자열).
-  기기 이름의 괄호 안 코드(예: `EmoConnect v1.0(A1B2)`의 `A1B2`)와 함께 라이선스 서버에서 확인됩니다.
+  기기 이름의 괄호 안 코드(예: `EmoConnect(A1B2)`의 `A1B2`)와 함께 라이선스 서버에서 확인됩니다.
 - `sdk.connect(device, license: value)`로 넘기거나, 연결 후 `await device.setLicense(value)`로 넣습니다.
   SDK가 라이선스 서버에 확인하므로 **인터넷 연결이 필요**하고, `connect()`는 확인 결과까지 받은 뒤에
   돌아옵니다(서버가 답하지 않으면 최대 약 8초 기다린 뒤 `unverified`로 돌아옴).
@@ -406,8 +406,8 @@ await device.disconnect();
 <string>EmoConnect 기기와 연결하는 데 블루투스를 사용합니다.</string>
 ```
 
-배포 대상은 15.0 이상이어야 합니다. `ios/Podfile`의 `platform :ios, '15.0'`과 Xcode 프로젝트의
-iOS Deployment Target을 15.0 이상으로 맞춥니다.
+배포 대상은 16.0 이상이어야 합니다. `ios/Podfile`의 `platform :ios, '16.0'`과 Xcode 프로젝트의
+iOS Deployment Target을 16.0 이상으로 맞춥니다.
 
 - 블루투스 권한은 앱이 처음 검색할 때 iOS가 직접 묻습니다. `permission_handler`의 `bluetoothScan`,
   `bluetoothConnect`는 Android 전용이라 iOS에서는 항상 거절로 나오므로, iOS에서는 요청하지 마세요.

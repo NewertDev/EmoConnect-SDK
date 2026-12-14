@@ -1,4 +1,4 @@
-# EmoConnect SDK (Flutter) 0.2.0
+# EmoConnect SDK (Flutter) 0.2.1
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="doc/images/emoconnect-sdk-dark.webp">
@@ -36,7 +36,7 @@ dependencies:
   emoconnect_sdk:
     git:
       url: https://github.com/NewertDev/EmoConnect-SDK.git
-      ref: v0.2.0
+      ref: v0.2.1
 ```
 
 If you received a ZIP archive, place the `emoconnect_sdk` folder next to your project and reference it by path.
@@ -254,7 +254,7 @@ dependencies:
   emoconnect_sdk:
     git:
       url: https://github.com/NewertDev/EmoConnect-SDK.git
-      ref: v0.2.0
+      ref: v0.2.1
 ```
 
 zip으로 받았다면 `emoconnect_sdk` 폴더를 프로젝트 옆에 두고 경로로 추가합니다.

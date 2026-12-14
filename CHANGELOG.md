@@ -1,3 +1,10 @@
+## 0.2.1
+
+- iOS: the deployment target is now 16.0 (iOS 16.0 and later).
+- Documentation: the developer manual was revised and the app user manual
+  was added under `doc/`.
+- No change to the API or to the compiled core.
+
 ## 0.2.0
 
 - iOS (15.0 and later) and macOS (12.0 and later, Apple Silicon and Intel).

@@ -1,6 +1,6 @@
 name: emoconnect_sdk
 description: "EmoConnect SDK: connect to EmoConnect devices and receive PPG, motion and battery data, and with a licence the processed PPG waveform and the heart rate."
-version: 0.2.0
+version: 0.2.1
 publish_to: 'none'
 
 environment:

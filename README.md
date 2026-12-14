@@ -15,7 +15,7 @@ A Flutter package for connecting to EmoConnect devices and receiving PPG, motion
 
 | Platform | Requirements |
 |---|---|
-| Android | 7.0 or later (API 24), arm64-v8a / armeabi-v7a / x86_64 |
+| Android | 11 or later (API 30), arm64-v8a / armeabi-v7a / x86_64 |
 | iOS | 16.0 or later. Devices: arm64. Simulators: arm64 / x86_64 |
 | macOS | 12.0 or later, Apple Silicon / Intel |
 | Windows | 10 or later, x64 |
@@ -232,7 +232,7 @@ EmoConnect 기기에 연결해 PPG, 움직임(가속도·회전·지자기), 배
 
 | 플랫폼 | 지원 |
 |---|---|
-| Android | 7.0 (API 24) 이상, arm64-v8a / armeabi-v7a / x86_64 |
+| Android | 11 (API 30) 이상, arm64-v8a / armeabi-v7a / x86_64 |
 | iOS | 16.0 이상 (기기 arm64, 시뮬레이터 arm64 / x86_64) |
 | macOS | 12.0 이상, Apple Silicon / Intel |
 | Windows | 10 이상, x64 |

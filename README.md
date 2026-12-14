@@ -1,4 +1,4 @@
-# EmoConnect SDK (Flutter) 0.2.1
+# EmoConnect SDK (Flutter)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="doc/images/emoconnect-sdk-dark.webp">
@@ -36,7 +36,6 @@ dependencies:
   emoconnect_sdk:
     git:
       url: https://github.com/NewertDev/EmoConnect-SDK.git
-      ref: v0.2.1
 ```
 
 If you received a ZIP archive, place the `emoconnect_sdk` folder next to your project and reference it by path.
@@ -97,10 +96,10 @@ The [example app](example/) demonstrates scanning, connecting, measuring, plotti
 
 - `ppg` is the device's green-light PPG reading in arbitrary units (0–65535). The device applies initial processing. It reports 0 when the sensor is off the skin.
 - `clean` is for display. It is detrended and normalized against the latest two seconds to a range of -1 to 1. Use `ppg` when analyzing amplitude or waveform shape. The processed value is 0 during the first two seconds and `NaN` if the signal stays constant, such as when the device is off the wrist.
-- `acceleration` uses m/s², `rotation` uses rad/s, and `magnetic` uses µT.
+- `acceleration` uses m/s², `rotation` uses rad/s, and `magnetic` uses μT.
 - `heartRate.bpm` is 0 until the device can make an estimate. It typically takes about 10 seconds of wear without movement for `settled` to become true.
 
-The SDK interpolates device samples onto a 50 Hz timeline. The actual device sample rate can be lower, depending on its firmware. Because the SDK sends batches once a second, they arrive about one second after measurement. The `clean` data in a batch represents a segment one second older than its `ppg` data.
+Samples arrive on a 50 Hz timeline. Because the SDK sends batches once a second, they arrive about one second after measurement. The `clean` data in a batch represents a segment one second older than its `ppg` data.
 
 If data stops arriving for more than a second, `index` skips the missing interval. The first sample after recovery has `afterGap` set to true, and `notices` reports the number of skipped samples.
 
@@ -185,7 +184,7 @@ Add `NSBluetoothAlwaysUsageDescription` to `macos/Runner/Info.plist`. Set `platf
 
 ### Linux
 
-The v0.2.0 package includes a Linux example and an x86-64 native library. Ensure BlueZ is running (`systemctl status bluetooth`) and the user account can access Bluetooth. Some distributions use a `bluetooth` group.
+The package includes a Linux example and an x64 native library. Ensure BlueZ is running (`systemctl status bluetooth`) and the user account can access Bluetooth. Some distributions use a `bluetooth` group.
 
 ### Windows
 
@@ -208,12 +207,12 @@ If your app uses the 2024 example or the `newert_vitaltrack` package, use these 
 |---|---|
 | Copy the example's `BleController` to scan and connect | `EmoConnect.instance.scan()` and `connect()` |
 | Send measurement commands as strings | `start(brightness: ...)` and `stop()` |
-| Drain the receive queue with a one-second timer and interpolate to 50 samples | Listen to `samples` for 50 samples per second |
+| Drain the receive queue with a one-second timer | Listen to `samples` for 50 samples per second |
 | Read a battery queue | Listen to `battery` |
 | Send clock and heart-rate values to the device display | Handled by the SDK |
 | `flutter_reactive_ble` | `universal_ble` is built in. See [Platform setup](#platform-setup) for permissions. |
 
-Acceleration, rotation and magnetic field keep the same values and units. The PPG input is the same device reading. The SDK now uses smooth interpolation to reach 50 Hz, so intermediate values can differ and the output has one sample of additional delay.
+Acceleration, rotation and magnetic field keep the same values and units. The PPG input is the same device reading. Values between samples can differ slightly and the output has one sample of additional delay.
 
 ## License
 
@@ -254,7 +253,6 @@ dependencies:
   emoconnect_sdk:
     git:
       url: https://github.com/NewertDev/EmoConnect-SDK.git
-      ref: v0.2.1
 ```
 
 zip으로 받았다면 `emoconnect_sdk` 폴더를 프로젝트 옆에 두고 경로로 추가합니다.
@@ -319,14 +317,13 @@ await device.disconnect();
 - **`clean`**: 화면 표시용으로 정제한 파형입니다. 추세를 없애고 최근 2초 범위에 맞춰 -1~1로 맞춘 값이라
   **진폭 정보는 없습니다.** 진폭이나 파형 모양을 분석하려면 `ppg`를 쓰세요.
   측정 시작 후 2초 동안은 0이고, 신호가 변하지 않는 동안(예: 미착용)은 `NaN`입니다.
-- **`acceleration`**: m/s². **`rotation`**: rad/s. **`magnetic`**: µT.
+- **`acceleration`**: m/s². **`rotation`**: rad/s. **`magnetic`**: μT.
 - **`heartRate.bpm`**: 측정할 수 없을 때는 0입니다. 착용하고 움직임이 없는 상태로 약 10초가 지나야 값이 나오기
   시작합니다(`settled`가 true).
 
 시간축:
 
-- 샘플은 초당 50개 격자에 놓입니다. 기기가 실제로 보내는 샘플 수는 펌웨어에 따라 초당 50개보다 적을 수 있고,
-  SDK가 받은 샘플을 매끄럽게 이어 초당 50개로 맞춥니다. 받은 그대로의 원시 샘플열이 아닙니다.
+- 샘플은 초당 50개 격자에 놓입니다.
 - 데이터는 1초 단위로 묶여 전달되므로 실제 측정 시점보다 1초 남짓 늦습니다. `clean`은 같은 묶음의 `ppg`보다
   1초 더 늦은 구간의 파형입니다.
 - 데이터가 1초 넘게 오지 않으면(연결 끊김 등) 그 시간만큼 `index`가 건너뜁니다. 다시 이어진 첫 샘플은
@@ -440,7 +437,7 @@ iOS Deployment Target을 16.0 이상으로 맞춥니다.
 
 ### Linux
 
-Linux용 예제와 x86-64 네이티브 라이브러리는 v0.2.0 패키지에 포함되어 있습니다.
+Linux용 예제와 x64 네이티브 라이브러리가 패키지에 포함되어 있습니다.
 BlueZ가 실행 중이어야 합니다(`systemctl status bluetooth`). 사용자 계정이 블루투스를
 쓸 수 있어야 합니다(배포판에 따라 `bluetooth` 그룹).
 
@@ -472,13 +469,13 @@ BlueZ가 실행 중이어야 합니다(`systemctl status bluetooth`). 사용자 
 |---|---|
 | 샘플의 `BleController`를 복사해 검색·연결 | `EmoConnect.instance.scan()`, `connect()` |
 | 측정 명령 문자열을 직접 전송 | `start(brightness: ...)`, `stop()` |
-| 수신 큐를 1초 타이머로 비우고 50개로 보간 | `samples` 스트림 (이미 초당 50개) |
+| 수신 큐를 1초 타이머로 비움 | `samples` 스트림 (이미 초당 50개) |
 | 배터리 큐 | `battery` 스트림 |
 | 기기 화면의 시각·심박을 앱이 전송 | SDK가 처리 |
 | `flutter_reactive_ble` | `universal_ble` (SDK가 포함). 권한 설정은 위 "플랫폼별 준비" 참고 |
 
-값의 차이: 가속도·회전·지자기의 값과 단위는 같습니다. `ppg`는 예전과 같은 기기 값이지만, 초당 50개로 맞추는
-방식이 직선 보간에서 매끄러운 곡선 보간으로 바뀌어 샘플 사이 값이 조금 다르고 한 샘플만큼 늦습니다.
+값의 차이: 가속도·회전·지자기의 값과 단위는 같습니다. `ppg`는 예전과 같은 기기 값이지만,
+샘플 사이 값이 조금 다르고 한 샘플만큼 늦습니다.
 
 ## 라이선스
 
